@@ -267,8 +267,30 @@
         var d = document.documentElement;
         items.forEach(function (i) { place(i.box, i.ad, d.clientWidth || innerWidth, innerHeight); });
       }
-      document.documentElement.appendChild(host); fit();
+      // 최상위 레이어(top layer) 선언: z-index 와 상관없이 사이트의 모든 요소 위에 표시
+      try { host.setAttribute('popover', 'manual'); } catch (e) {}
+      function raise() {
+        try { if (host.showPopover && host.isConnected && !host.matches(':popover-open')) host.showPopover(); } catch (e) {}
+      }
+      // 사이트 프레임워크가 화면을 다시 그리면서 레이어를 지워도 다시 붙임
+      function attach() {
+        if (!root.querySelector('.box')) return; // 방문자가 광고를 모두 닫았으면 다시 붙이지 않음
+        if (!host.isConnected) { (document.body || document.documentElement).appendChild(host); fit(); }
+        raise();
+      }
+      (document.body || document.documentElement).appendChild(host); fit(); raise();
       addEventListener('resize', fit);
+      var mo = null, seen = [];
+      function watch() { // body/html 이 통째로 바뀌어도 새 요소를 감시
+        try {
+          if (!mo) mo = new MutationObserver(attach);
+          [document.documentElement, document.body].forEach(function (n) {
+            if (n && seen.indexOf(n) < 0) { seen.push(n); mo.observe(n, { childList: true }); }
+          });
+        } catch (e) {}
+      }
+      watch();
+      setInterval(function () { watch(); attach(); }, 1000);
     }
 
     // example.com = www.example.com, https:// 나 경로가 섞여 입력돼도 도메인만 비교
