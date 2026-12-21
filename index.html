@@ -16,6 +16,7 @@
 @keyframes introLogoOverlay{0%{opacity:1;visibility:visible}70%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
 </style>
 <div id="intro-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="855 392 226 251" fill="#000"><path d="M855 392H916V406L903 419V643H855Z"/><path d="M937.5 392H998.5V406L985.5 419V643H937.5Z"/><path d="M1020 392H1081V406L1068 419V643H1020Z"/></svg></div>
+<script>document.documentElement.classList.add("dv-intro");setTimeout(function(){document.documentElement.classList.remove("dv-intro")},2000);</script>
 <!-- intro-logo:end -->
 
 <x-dc>
@@ -92,6 +93,20 @@
     /* 로딩 스피너는 멈추면 안 되므로 별도로 속도를 지정한다 */
     [style*="dv-spin"] { animation-duration: 1.4s !important; }
   }
+  /* 랜딩 히어로 배경 블록 — 위에서 떨어져 딱 붙고 멈춘다 */
+  .dv-hb { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+  .dv-hb svg { position: absolute; top: -18px; left: calc(50% + 52px); overflow: visible; font-family: Galmuri11, monospace; font-size: 44px; }
+  .dv-hb g { animation: dv-hb-drop 460ms both; }
+  @keyframes dv-hb-drop {
+    0% { transform: translateY(-900px); animation-timing-function: cubic-bezier(0.5,0,0.9,0.6); }
+    72% { transform: translateY(0); animation-timing-function: ease-out; }
+    84% { transform: translateY(-9px); animation-timing-function: ease-in; }
+    100% { transform: translateY(0); }
+  }
+  /* 인트로 로고가 덮고 있는 동안은 기다렸다가, 걷힐 때 떨어지기 시작한다 */
+  html.dv-intro .dv-hb g { animation: none; transform: translateY(-900px); }
+  @media (max-width: 1080px) { .dv-hb { opacity: 0.22; } }
+  @media (prefers-reduced-motion: reduce) { .dv-hb g, html.dv-intro .dv-hb g { animation: none; transform: none; } }
   @keyframes dv-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.15; } }
   @keyframes dv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes dv-sheen { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
@@ -259,8 +274,20 @@
   <sc-if value="{{ r_landing }}" hint-placeholder-val="{{ true }}">
   <div>
     <!-- HERO -->
-    <section style="position:relative;overflow:hidden;background:#16181D;color:#F4F1EA;padding:84px 32px 72px">
-      <div style="position:absolute;inset:0;opacity:0.16;background-image:linear-gradient(#F4F1EA 1px,transparent 1px),linear-gradient(90deg,#F4F1EA 1px,transparent 1px);background-size:32px 32px"></div>
+    <section style="position:relative;overflow:hidden;background:#16181D;color:#F4F1EA;padding:84px 32px 128px">
+      <!-- 배경: 실제 블록이 위에서 하나씩 떨어져 맞물린다. 색·문구는 blocks-engine.js 의 정의를 따른다 -->
+      <div class="dv-hb" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="820" viewBox="0 0 1600 820">
+          <g style="animation-delay:0ms"><path fill="#E0653A" d="M0 106q0-18 18-18H40v14h64v-14H502q18 0 18 18V158q0 18-18 18H148v14h-64v-14H44V836.0H84v14h64v-14H502q18 0 18 18V862.0q0 18-18 18H104v14h-64v-14H18q-18 0-18-18Z"></path><text x="32" y="150" fill="#F4F1EA">계속 반복하기</text></g>
+          <g style="animation-delay:130ms"><path fill="#2F6F5E" d="M44 546q0-18 18-18H84v14h64v-14H1526q18 0 18 18V598q0 18-18 18H192v14h-64v-14H88V704H128v14h64v-14H1526q18 0 18 18V730q0 18-18 18H148v14h-64v-14H62q-18 0-18-18Z"></path><text x="76" y="590" fill="#F4F1EA">만약</text><rect x="184" y="542" width="504" height="60" rx="30" fill="#24574A"></rect><text x="208" y="590" fill="#F4F1EA">오른쪽 키가 눌렸는가?</text><text x="708" y="590" fill="#F4F1EA">이라면</text></g>
+          <g style="animation-delay:260ms"><path fill="#8D6BD8" d="M88 634q0-18 18-18H128v14h64v-14H710q18 0 18 18V686q0 18-18 18H192v14h-64v-14H106q-18 0-18-18Z"></path><rect x="120" y="630" width="164" height="60" rx="30" fill="#F4F1EA"></rect><text x="144" y="678" fill="#16181D">안녕!</text><text x="304" y="678" fill="#F4F1EA">라고 말하기</text></g>
+          <g style="animation-delay:390ms"><path fill="#4A5FD1" d="M44 458q0-18 18-18H84v14h64v-14H1526q18 0 18 18V510q0 18-18 18H148v14h-64v-14H62q-18 0-18-18Z"></path><text x="76" y="502" fill="#F4F1EA">방향을</text><rect x="228" y="454" width="104" height="60" rx="30" fill="#F4F1EA"></rect><text x="252" y="502" fill="#16181D">90</text><text x="352" y="502" fill="#F4F1EA">도 회전하기</text></g>
+          <g style="animation-delay:520ms"><path fill="#F2B23E" d="M44 370q0-18 18-18H84v14h64v-14H1526q18 0 18 18V422q0 18-18 18H148v14h-64v-14H62q-18 0-18-18Z"></path><rect x="76" y="366" width="164" height="60" rx="12" fill="#F4F1EA"></rect><text x="100" y="414" fill="#16181D">신호1</text><text x="260" y="414" fill="#16181D">신호 보내기</text></g>
+          <g style="animation-delay:650ms"><path fill="#B8496F" d="M44 282q0-18 18-18H84v14h64v-14H1526q18 0 18 18V334q0 18-18 18H148v14h-64v-14H62q-18 0-18-18Z"></path><text x="76" y="326" fill="#F4F1EA">모든 소리 멈추기</text></g>
+          <g style="animation-delay:780ms"><path fill="#4A5FD1" d="M44 194q0-18 18-18H84v14h64v-14H1526q18 0 18 18V246q0 18-18 18H148v14h-64v-14H62q-18 0-18-18Z"></path><rect x="76" y="190" width="104" height="60" rx="30" fill="#F4F1EA"></rect><text x="100" y="238" fill="#16181D">10</text><text x="200" y="238" fill="#F4F1EA">만큼 앞으로 이동하기</text></g>
+          <g style="animation-delay:910ms"><path fill="#F2B23E" d="M0 36q0-36 36-36H584q36 0 36 36V70q0 18-18 18H104v14h-64v-14H18q-18 0-18-18Z"></path><text x="32" y="62" fill="#16181D">시작 버튼을 눌렀을 때</text></g>
+        </svg>
+      </div>
       <div style="position:relative;max-width:1360px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,0.85fr);gap:56px;align-items:center">
         <div style="display:flex;flex-direction:column;gap:26px">
           <div style="display:flex;align-items:center;gap:9px;align-self:flex-start;background:rgba(244,241,234,0.1);border:1px solid rgba(244,241,234,0.22);border-radius:99px;padding:7px 14px">
